@@ -25,10 +25,21 @@ function mostrarError(msg) {
 /* ── Envío del formulario: pide el token JWT al backend ── */
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+
+  const btn    = document.getElementById('btnLogin');
+  const espera = document.getElementById('loginWait');
   document.getElementById('loginError').classList.add('d-none');
 
   const username = document.getElementById('username').value.trim();
   const password = document.getElementById('password').value;
+
+  /* El backend gratuito (Render) se duerme tras 15 min sin uso: la primera
+     petición lo despierta y puede tardar ~50 s. Si a los 3 s aún no responde,
+     se avisa al usuario para que no crea que la página se colgó. */
+  const aviso = setTimeout(() => espera.classList.remove('d-none'), 3000);
+
+  btn.disabled  = true;
+  btn.innerHTML = '<i class="bi bi-arrow-repeat me-2"></i>Ingresando...';
 
   try {
     const res = await fetch(AUTH_API, {
@@ -52,7 +63,13 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     window.location.href = 'index.html';
 
   } catch (err) {
-    mostrarError('No se pudo conectar con el servidor. ¿Está encendido el backend?');
+    mostrarError('No se pudo conectar con el servidor. Inténtalo de nuevo en un momento.');
     console.error(err);
+
+  } finally {
+    clearTimeout(aviso);
+    espera.classList.add('d-none');
+    btn.disabled  = false;
+    btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Ingresar';
   }
 });
