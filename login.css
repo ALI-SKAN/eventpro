@@ -1,0 +1,121 @@
+:root {
+  --primary:       #1a2b4a;
+  --primary-light: #243b62;
+  --accent:        #6c9bd2;
+  --bg-light:      #f0f4f8;
+  --muted:         #8a9bb0;
+  --radius:        12px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-light);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 30px rgba(26,43,74,.16);
+  width: 100%;
+  max-width: 400px;
+  padding: 2.5rem 2rem;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.brand-icon {
+  width: 56px;
+  height: 56px;
+  background: var(--primary);
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  color: #fff;
+  margin-bottom: .75rem;
+}
+
+.login-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0;
+}
+
+.login-header p {
+  font-size: .85rem;
+  color: var(--muted);
+  margin: .25rem 0 0;
+}
+
+.form-label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--primary);
+  margin-bottom: .35rem;
+}
+
+.input-wrapper { position: relative; }
+
+.input-wrapper .bi-icon {
+  position: absolute;
+  left: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.input-wrapper .toggle-pw {
+  position: absolute;
+  right: .85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+}
+
+.form-control {
+  padding-left: 2.5rem;
+  border-radius: 8px;
+  border: 1.5px solid #dbe4ee;
+  font-size: .9rem;
+  height: 44px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.form-control:focus {
+  border-color: #4a6fa5;
+  box-shadow: 0 0 0 3px rgba(74,111,165,.15);
+  outline: none;
+}
+
+.btn-login {
+  width: 100%;
+  height: 44px;
+  background: var(--primary);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  font-size: .95rem;
+  margin-top: 1.25rem;
+  transition: background .2s, transform .1s;
+}
+
+.btn-login:hover  { background: var(--primary-light); }
+.btn-login:active { transform: scale(.98); }

@@ -1,0 +1,26 @@
+# ── Java / Maven ──────────────────────────────
+target/
+*.class
+*.jar
+*.war
+
+# ── Base de datos local (H2) ──────────────────
+eventpro-backend/data/
+*.mv.db
+*.trace.db
+
+# ── Secretos y entornos ───────────────────────
+.env
+*.env
+application-local.properties
+
+# ── Node / Vercel ─────────────────────────────
+node_modules/
+.vercel
+
+# ── Editores y sistema operativo ──────────────
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
