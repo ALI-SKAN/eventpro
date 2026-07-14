@@ -9,7 +9,7 @@
       real que te dé Render (sin barra "/" al final).
    ============================================================ */
 
-const BACKEND_PROD = 'https://eventpro-backend.onrender.com';
+const BACKEND_PROD = 'https://eventpro-backend-9hx0.onrender.com';
 
 const BACKEND_URL = (() => {
   const host = window.location.hostname;
