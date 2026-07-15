@@ -4,7 +4,8 @@
    ============================================================ */
 
 /* La URL base se define en config.js (local vs. producción). */
-const API = API_BASE + '/eventos';
+const API       = API_BASE + '/eventos';
+const API_USERS = API_BASE + '/usuarios';
 
 /* ============================================================
    SEGURIDAD – JWT (Spring Security)
@@ -148,12 +149,13 @@ function showView(v) {
   document.getElementById('view-' + v).classList.add('active');
 
   document.querySelectorAll('.navbar-ep .nav-link').forEach(el => el.classList.remove('active'));
-  const idx = { dashboard: 0, eventos: 1, calendario: 2, reportes: 3 }[v];
+  const idx = { dashboard: 0, eventos: 1, calendario: 2, reportes: 3, usuarios: 4 }[v];
   if (idx !== undefined) document.querySelectorAll('.navbar-ep .nav-link')[idx].classList.add('active');
 
   if (v === 'calendario') { renderFullCal(); renderMonthList(); }
   if (v === 'reportes')   renderReportes();
   if (v === 'eventos')    renderEvTable();
+  if (v === 'usuarios')   loadUsuarios();
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1397,6 +1399,124 @@ function printReporte() {
 }
 
 /* ============================================================
+   GESTIÓN DE USUARIOS (solo ADMIN)
+   ============================================================ */
+
+let USERS = [];   // caché de usuarios cargados
+
+/* Muestra el enlace "Usuarios" en la barra solo si el rol es ADMIN. */
+function setupAdminUI() {
+  if (localStorage.getItem('rol') === 'ADMIN') {
+    const li = document.getElementById('nav-usuarios');
+    if (li) li.style.display = '';
+  }
+}
+
+/* Carga la lista de usuarios desde el backend. */
+async function loadUsuarios() {
+  try {
+    const res = checkAuth(await fetch(API_USERS, { headers: authHeaders() }));
+    if (res.status === 403) {
+      toast('No tienes permisos para ver los usuarios.', 'error');
+      return;
+    }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    USERS = await res.json();
+    renderUsuarios();
+  } catch (e) {
+    toast('No se pudieron cargar los usuarios.', 'error');
+    console.error(e);
+  }
+}
+
+function renderUsuarios() {
+  const yo = localStorage.getItem('username');
+  const tb = document.getElementById('users-tbody');
+  if (!tb) return;
+
+  tb.innerHTML = USERS.map(u => {
+    const esYo    = u.username === yo;
+    const esAdmin = u.rol === 'ADMIN';
+    return `
+      <tr>
+        <td style="color:var(--muted);">${u.id}</td>
+        <td>
+          <div class="d-flex align-items-center gap-2">
+            <div class="user-avatar" style="width:30px;height:30px;font-size:.7rem;">${u.username.slice(0,2).toUpperCase()}</div>
+            <span style="font-weight:600;">${u.username}</span>
+            ${esYo ? '<span class="ev-sub">(tú)</span>' : ''}
+          </div>
+        </td>
+        <td>
+          <span class="badge-ep ${esAdmin ? 'badge-activo' : 'badge-pendiente'}">
+            <i class="bi ${esAdmin ? 'bi-shield-lock' : 'bi-person'} me-1"></i>${u.rol}
+          </span>
+        </td>
+        <td>
+          <button class="btn-act btn-del2" onclick="eliminarUsuario(${u.id}, '${u.username}')"
+                  title="${esYo ? 'No puedes eliminar tu propia cuenta' : 'Eliminar usuario'}"
+                  ${esYo ? 'disabled style="opacity:.4;cursor:not-allowed;"' : ''}>
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+/* Crea un usuario nuevo (el backend cifra la contraseña con BCrypt). */
+async function crearUsuario() {
+  const username = document.getElementById('uName').value.trim();
+  const password = document.getElementById('uPass').value;
+  const rol      = document.getElementById('uRol').value;
+
+  if (username.length < 3) { toast('El usuario debe tener al menos 3 caracteres.', 'error'); return; }
+  if (password.length < 6) { toast('La contraseña debe tener al menos 6 caracteres.', 'error'); return; }
+
+  try {
+    const res = checkAuth(await fetch(API_USERS, {
+      method:  'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body:    JSON.stringify({ username, password, rol }),
+    }));
+
+    if (!res.ok) {
+      throw new Error(await leerErrorValidacion(res, 'No se pudo crear el usuario'));
+    }
+
+    document.getElementById('userForm').reset();
+    toast(`Usuario "${username}" creado correctamente.`);
+    loadUsuarios();
+
+  } catch (e) {
+    toast(e.message || 'Error al crear el usuario.', 'error');
+    console.error(e);
+  }
+}
+
+/* Elimina un usuario tras confirmar. */
+async function eliminarUsuario(id, username) {
+  if (!confirm(`¿Eliminar al usuario "${username}"? Esta acción no se puede deshacer.`)) return;
+
+  try {
+    const res = checkAuth(await fetch(API_USERS + '/' + id, {
+      method:  'DELETE',
+      headers: authHeaders(),
+    }));
+
+    if (!res.ok) {
+      throw new Error(await leerErrorValidacion(res, 'No se pudo eliminar'));
+    }
+
+    toast(`Usuario "${username}" eliminado.`);
+    loadUsuarios();
+
+  } catch (e) {
+    toast(e.message || 'Error al eliminar el usuario.', 'error');
+    console.error(e);
+  }
+}
+
+/* ============================================================
    TOAST
    ============================================================ */
 function toast(msg, type = 'success') {
@@ -1617,6 +1737,7 @@ document.addEventListener('DOMContentLoaded', () => {
   renderBarChart();
   renderMonthList();
   setupLogout();         // botón de cerrar sesión (Spring Security)
+  setupAdminUI();        // muestra "Usuarios" solo si el rol es ADMIN
 });
 
 /* Inserta un botón de "Cerrar sesión" y muestra el usuario conectado. */

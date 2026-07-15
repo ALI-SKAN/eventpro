@@ -49,6 +49,8 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/panel/**", "/", "/index.html").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/webjars/**", "/error").permitAll()
+                // Gestión de usuarios: SOLO el rol ADMIN (autorización por rol).
+                .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
                 // Cualquier otra petición a la API requiere estar autenticado (JWT válido).
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll()

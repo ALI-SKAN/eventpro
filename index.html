@@ -39,6 +39,7 @@
         <li><a class="nav-link"        href="#" onclick="showView('eventos');return false;"><i class="bi bi-calendar3"></i>Eventos</a></li>
         <li><a class="nav-link"        href="#" onclick="showView('calendario');return false;"><i class="bi bi-calendar-week"></i>Calendario</a></li>
         <li><a class="nav-link"        href="#" onclick="showView('reportes');return false;"><i class="bi bi-bar-chart-fill"></i>Reportes</a></li>
+        <li id="nav-usuarios" style="display:none;"><a class="nav-link" href="#" onclick="showView('usuarios');return false;"><i class="bi bi-people-fill"></i>Usuarios</a></li>
       </ul>
 
       <!-- Acciones (derecha) -->
@@ -361,6 +362,59 @@
                 <tr><th>CATEGORÍA</th><th>EVENTOS</th><th>ASISTENTES</th><th>INGRESOS</th></tr>
               </thead>
               <tbody id="sales-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--  USUARIOS (solo ADMIN)  -->
+  <div id="view-usuarios" class="view">
+
+    <div class="page-header mb-4">
+      <h1><i class="bi bi-people-fill me-2" style="color:var(--secondary)"></i>Gestión de Usuarios</h1>
+      <p>Crea y administra las cuentas que pueden ingresar al sistema.</p>
+    </div>
+
+    <div class="row g-3">
+      <!-- Formulario de alta -->
+      <div class="col-12 col-lg-4">
+        <div class="panel">
+          <div class="section-title"><i class="bi bi-person-plus-fill" style="color:var(--secondary)"></i>Nuevo Usuario</div>
+          <form id="userForm" novalidate>
+            <div class="mb-3">
+              <label class="form-lbl">Nombre de usuario *</label>
+              <input id="uName" class="form-ctrl" type="text" placeholder="Ej: jperez" autocomplete="off">
+            </div>
+            <div class="mb-3">
+              <label class="form-lbl">Contraseña *</label>
+              <input id="uPass" class="form-ctrl" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+            </div>
+            <div class="mb-3">
+              <label class="form-lbl">Rol *</label>
+              <select id="uRol" class="form-ctrl">
+                <option value="USER">USER — acceso estándar</option>
+                <option value="ADMIN">ADMIN — control total</option>
+              </select>
+            </div>
+            <button type="button" class="btn-prim w-100" onclick="crearUsuario()">
+              <i class="bi bi-check-lg me-1"></i>Crear Usuario
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Listado -->
+      <div class="col-12 col-lg-8">
+        <div class="panel">
+          <div class="section-title"><i class="bi bi-list-ul" style="color:var(--secondary)"></i>Usuarios Registrados</div>
+          <div class="table-responsive">
+            <table class="ep-table">
+              <thead>
+                <tr><th>ID</th><th>USUARIO</th><th>ROL</th><th>ACCIÓN</th></tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
             </table>
           </div>
         </div>
